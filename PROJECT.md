@@ -1,72 +1,74 @@
-# MarsiBisPlan — планировщик коммерческих пространств
+**English** | [Русский](PROJECT_RU.md)
 
-**Версия:** 1.0 · ноябрь 2026 · один автономный файл `MarsiBisPlan.html` (без сервера и зависимостей)
+# MarsiBisPlan — commercial space planner
 
-## Что это
+**Version:** 1.0 · November 2026 · one self-contained file `MarsiBisPlan.html` (no server, no dependencies)
 
-Веб-сервис для научно-обоснованного планирования **выставочных стендов, торговых и бизнес-помещений и коммерческих композиций**. Сервис раскладывает объект на зоны, вычисляет их приоритеты, подбирает оптимальную последовательность приёмов продаж, проверяет совместимость зон и подтверждает план на виртуальном потоке посетителей — до того, как потрачены деньги на реальном объекте.
+## What it is
 
-## Цели проекта
+A web service for evidence-based planning of **exhibition booths, retail and business premises, and commercial compositions**. The service decomposes a site into zones, computes their priorities, selects the optimal sequence of sales techniques, checks zone compatibility and validates the plan on a virtual visitor flow — before any money is spent on the real site.
 
-1. **Пользовательская:** помочь владельцу/маркетологу объекта ответить на четыре вопроса — из чего состоит объект и что важнее; как посетитель приходит к покупке; какие зоны совместимы и влезают в бюджет; что покажет реальный поток.
-2. **Коммерческая:** freemium-монетизация (Free → разовый доступ → Pro → Business) с приростом конверсии потока в сделки как главной создаваемой ценностью (~200 000 ₽ на выставку при консервативных допущениях).
-3. **Научная:** математическое ядро строго детерминировано (без нейросетей и «чёрных ящиков») — все результаты воспроизводимы; калибровка силы приёмов опирается на опубликованные мета-анализы психологии влияния (Чалдини).
-4. **Этическая:** «подталкивание, а не манипуляция» — запрет ложного дефицита, прозрачность, уважение к сопротивлению посетителя, 152-ФЗ.
+## Project goals
 
-## Научный фундамент
+1. **User goal:** help the site owner/marketer answer four questions — what the site consists of and what matters more; how a visitor arrives at a purchase; which zones are compatible and fit the budget; what the real flow will show.
+2. **Commercial goal:** freemium monetization (Free → one-time access → Pro → Business) with the increase in flow-to-deal conversion as the main value created (~200,000 ₽ per exhibition under conservative assumptions).
+3. **Scientific goal:** the mathematical core is strictly deterministic (no neural networks or "black boxes") — all results are reproducible; the calibration of technique strength relies on published meta-analyses from the psychology of influence (Cialdini).
+4. **Ethical goal:** "nudging, not manipulation" — a ban on artificial scarcity, transparency, respect for the visitor's resistance, 152-FZ (the Russian personal data law).
 
-Синтез двух моделей (формулы вырезаны из интерфейса и защищены как ядро продукта):
+## Scientific foundation
 
-- **Метод МАРСИ** — декомпозиция: объект → атомарные зоны, каждая оценивается 8 вопросами (t, m, f, e, y, g, h, r) по шкале 0–1, считается вес зоны W и выделяется корневая зона ★ (зона валентности). Итеративный цикл: внедрил доработку → отметил с обратной связью → веса пересчитались.
-- **Марковская модель воронки продаж** — состояние посетителя на шкале «холод → горячо» (−1…+1), этапы TOFU → MOFU → BOFU, приёмы со стохастическими эффектами и стоимостью, поиск оптимальной стратегии π* динамическим программированием; углы φ — отклонение шага от цели.
-- **«Клей» Φjk** — совместимость пар зон: синергия / конфликт / запрет (−∞); компоновщик собирает лучший набор зон в рамках бюджета.
-- **Имитационная проверка** — 10 000 виртуальных посетителей профиля аудитории; стратегия π* сравнивается с тремя эталонами (B1 случайный, B2 типовой порядок, B3 жадный), гипотезы H1–H3, доверительные интервалы (бутстреп), анализ чувствительности.
+A synthesis of two models (the formulas are cut out of the interface and protected as the product's core):
 
-## Функции
+- **The MARSI (МАРСИ) method** — decomposition: site → atomic zones, each assessed with 8 questions (t, m, f, e, y, g, h, r) on a 0–1 scale; the zone weight W is computed and the root zone ★ (the valence zone) is identified. Iterative loop: implement an improvement → mark it with feedback → the weights are recalculated.
+- **Markov model of the sales funnel** — the visitor's state on a "cold → hot" scale (−1…+1), the TOFU → MOFU → BOFU stages, techniques with stochastic effects and costs, the optimal policy π* found by dynamic programming; the angles φ are the deviation of a step from the goal.
+- **The "glue" Φjk** — pairwise zone compatibility: synergy / conflict / prohibition (−∞); the composer assembles the best set of zones within the budget.
+- **Simulation check** — 10,000 virtual visitors of the audience profile; the π* policy is compared with three baselines (B1 random, B2 typical order, B3 greedy), hypotheses H1–H3, confidence intervals (bootstrap), sensitivity analysis.
 
-| Раздел | Возможности |
+## Features
+
+| Section | Capabilities |
 |---|---|
-| С чего начать | Демо в один клик, быстрый старт в 6 шагов, менеджер проектов (снимки всех вкладок), статус плана |
-| Как это работает | Методология простым языком, FAQ, словарь ~70 терминов и коэффициентов с поиском |
-| 1. Объект | 4 типа объектов (стенд/ритейл/услуги/композиция), 7 профилей аудитории, бюджет, маржа, горизонт; **цель словами → детерминированный пресет** (сделки/лиды/узнаваемость/средний чек) |
-| 2. Зоны | 📋 анкета зоны (7 вопросов с якорями + «Не знаю» → среднее и снижение достоверности), веса W, корневая зона ★, связи зон, ориентиры «где брать числа» |
-| 3. Приёмы | 10 приёмов с эффектами и стоимостью (калибровка по Чалдини), пороги этапов, редактируемые матрицы |
-| 4. Стратегия | Оптимальная стратегия π*, оценка первого приёма, траектория «холод → горячо» с углами φ, автомат этапов, самопроверка движка (контрольный пример) |
-| 5. Композиция | Матрица совместимости Φjk, оптимальный набор зон в бюджете |
-| 6. Проверка | Симуляция на виртуальном потоке (Web Worker), сравнение с B1/B2/B3, гипотезы H1–H3, чувствительность |
-| 7. План | Готовый протокол: приоритеты зон, последовательность приёмов, композиция, ожидаемые KPI, этический чек-лист; печать в PDF |
-| Тарифы | Free / «Готовый план» 990 ₽ / Pro 690 ₽/мес (5 900 ₽/год) / Business 4 900 ₽/мес (39 900 ₽/год); активация кодом офлайн |
-| Документы | Шаблоны оферты, политики ПДн, правил возврата (продавец — самозанятый) |
-| Справка | ~70 интерактивных терминов: подчёркнутые слова по всему сайту открывают карточки-пояснения |
+| Getting started | One-click demo, 6-step quick start, project manager (snapshots of all tabs), plan status |
+| How it works | The methodology in plain language, FAQ, glossary of ~70 terms and coefficients with search |
+| 1. Site | 4 site types (booth/retail/services/composition), 7 audience profiles, budget, margin, horizon; **goal in words → deterministic preset** (deals/leads/awareness/average check) |
+| 2. Zones | 📋 zone questionnaire (7 questions with anchors + "Don't know" → the average and lower confidence), weights W, root zone ★, zone links, "where to get the numbers" guidelines |
+| 3. Techniques | 10 techniques with effects and costs (calibrated on Cialdini), stage thresholds, editable matrices |
+| 4. Strategy | Optimal policy π*, first-technique assessment, "cold → hot" trajectory with angles φ, stage automaton, engine self-check (reference example) |
+| 5. Composition | Compatibility matrix Φjk, the optimal set of zones within the budget |
+| 6. Validation | Simulation on a virtual flow (Web Worker), comparison with B1/B2/B3, hypotheses H1–H3, sensitivity |
+| 7. Plan | Ready protocol: zone priorities, sequence of techniques, composition, expected KPIs, ethical checklist; print to PDF |
+| Plans | Free / "Ready plan" 990 ₽ / Pro 690 ₽/month (5,900 ₽/year) / Business 4,900 ₽/month (39,900 ₽/year); offline activation by code |
+| Documents | Templates of the public offer, personal data policy and refund rules (the seller is self-employed) |
+| Reference | ~70 interactive terms: underlined words across the site open explanatory cards |
 
-**Freemium-лимиты:** Free — 1 проект, 2 профиля аудитории, 500 посетителей в симуляции, водяной знак на печати; платные — без ограничений (10/50 проектов).
+**Freemium limits:** Free — 1 project, 2 audience profiles, 500 visitors in the simulation, a watermark on print; paid — no limits (10/50 projects).
 
-## Монетизация и платежи
+## Monetization and payments
 
-- **Продавец:** самозанятый (НПД: 4% физлица / 6% юрлица, лимит 2,4 млн ₽/год — базовый сценарий укладывается).
-- **Платежи:** Robokassa, тариф «Базовый» для самозанятых (карты 3,9%, СБП 2,7%, Pay 3,9% → средневзвешенно 3,6%); чеки по 422-ФЗ автоматически и бесплатно через «Робочеки СМЗ»; рекуррентные списания для подписок.
-- **Доступ без сервера:** платёжные ссылки Робокассы + пул из 76 кодов активации (проверка по SHA-256 в браузере); регламент выдачи — в файле владельца.
-- **Финансовая модель** (базовый сценарий): безубыточность с 8-го месяца, выручка года 1 ≈ 491 тыс ₽, прибыль за 24 мес ≈ +1,24 млн ₽, потребность в деньгах ≈ −96 тыс ₽.
+- **Seller:** self-employed under NPD (4% for individuals / 6% for legal entities, the 2.4 million ₽/year limit — the base scenario fits).
+- **Payments:** Robokassa, the "Basic" plan for the self-employed (cards 3.9%, SBP 2.7%, Pay 3.9% → 3.6% weighted average); 422-FZ receipts automatically and free of charge via "Robocheki SMZ"; recurring charges for subscriptions.
+- **Serverless access:** Robokassa payment links + a pool of 76 activation codes (SHA-256 verification in the browser); the issuing procedure is in the owner's file.
+- **Financial model** (base scenario): break-even from month 8, year-1 revenue ≈ 491 thousand ₽, profit over 24 months ≈ +1.24 million ₽, cash need ≈ −96 thousand ₽.
 
-## Технологии
+## Technologies
 
-- Один HTML-файл (190 КБ): HTML + CSS + чистый JavaScript, без зависимостей и сборки; работает офлайн.
-- Детерминированное ядро: обратный ход динамического программирования, логарифмическая нормализация, зерно генератора для воспроизводимости симуляций.
-- Данные — только localStorage + экспорт/импорт JSON; симуляция в фоновом Web Worker с синхронным запасным режимом.
-- Автопроверка движка: воспроизводит контрольный численный пример (7/7 проверок) прямо в браузере.
+- One HTML file (190 KB): HTML + CSS + plain JavaScript, no dependencies or build step; works offline.
+- Deterministic core: backward pass of dynamic programming, logarithmic normalization, a generator seed for reproducible simulations.
+- Data — localStorage only + JSON export/import; simulation in a background Web Worker with a synchronous fallback mode.
+- Engine self-check: reproduces a reference numerical example (7/7 checks) right in the browser.
 
-## Файлы проекта
+## Project files
 
-| Файл | Назначение |
+| File | Purpose |
 |---|---|
-| `MarsiBisPlan.html` | Сам сайт (продукт) |
-| `MarsiBisPlan_финмодель.xlsx` | Живая финмодель: параметры, прогноз 24 мес, 3 сценария, чувствительность, безубыточность, юнит-экономика |
-| `MarsiBisPlan_запуск_продаж.xlsx` | Закрытый файл владельца: чек-лист запуска (12 шагов), пул кодов активации, инструкция платёжных ссылок |
+| `MarsiBisPlan.html` | The site itself (the product) |
+| `MarsiBisPlan_finmodel.xlsx` | Live financial model: parameters, 24-month forecast, 3 scenarios, sensitivity, break-even, unit economics |
+| `MarsiBisPlan_sales_launch.xlsx` | Owner's private file: launch checklist (12 steps), activation code pool, payment link instructions |
 
-## Статус и следующие шаги
+## Status and next steps
 
-**Готово:** движок (проверен автотестом), UI, freemium-механика с активацией, документы, финмодель, аудит интерфейса и орфографии.
+**Done:** the engine (verified by an automated test), the UI, freemium mechanics with activation, documents, the financial model, an interface and spelling audit.
 
-**Сейчас (ноябрь 2026):** продукт не в проде — коммерческий запуск отложен: домен, HTTPS-хостинг и эквайринг требуют постоянных расходов, а бюджета на них сейчас нет. Код готов и ждёт только чек-листа ниже; демо живёт на GitHub Pages бесплатно.
+**Now (November 2026):** the product is not in production — the commercial launch is postponed: a domain, HTTPS hosting and acquiring require recurring expenses, and there is currently no budget for them. The code is ready and waits only for the checklist below; the demo lives on GitHub Pages for free.
 
-**До продаж (по чек-листу, ~1–2 недели):** статус самозанятого в «Мой налог» → домен и HTTPS-хостинг → подключение Robokassa (5 платёжных ссылок в конфиг `MBP_COMMERCE`) → заполнить реквизиты в «Документах» → уведомление РКН → Яндекс.Метрика (`YM_ID`) → тестовая покупка → старт привлечения (партнёрства с выставочными операторами). После первой когорты — подставить фактические конверсию и churn в финмодель.
+**Before sales (per the checklist, ~1–2 weeks):** self-employed status in "My Tax" → domain and HTTPS hosting → connecting Robokassa (5 payment links into the `MBP_COMMERCE` config) → filling in the details in "Documents" → RKN notification → Yandex.Metrica (`YM_ID`) → test purchase → start of acquisition (partnerships with exhibition operators). After the first cohort — plug the actual conversion and churn into the financial model.
