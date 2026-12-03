@@ -320,7 +320,7 @@ a.gl:hover{color:var(--blue);background:var(--blue2);border-radius:3px}
 <!-- ===================== 2. ДЕКОМПОЗИЦИЯ ===================== -->
 <section class="tab" id="tab-marsi">
   <h1>2. Зоны и приоритеты</h1>
-  <p class="lead">Опишите объект как набор зон: ответьте на восемь вопросов о каждой — важность, срочность, цена промедления. Движок вычислит вес каждой зоны (W) и выделит корневую зону ★ — с неё выгоднее всего начинать. Всё вводится пошагово, без нейросетей.</p>
+  <p class="lead">Опишите объект как набор зон: заполните восемь параметров о каждой — важность, срочность, цена промедления (быстрее — анкетой 📋: 7 вопросов с готовыми вариантами, восьмой параметр «достоверность» снижается кнопкой «Не знаю»). Движок вычислит вес каждой зоны (W) и выделит корневую зону ★ — с неё выгоднее всего начинать. Всё вводится пошагово, без нейросетей.</p>
   <div class="card"><div id="marsiCtrl"></div></div>
   <div class="card"><h3>📏 Где брать числа (ориентиры)</h3>
     <p class="mini">Не угадывайте — используйте источники. Кнопка 📋 в строке зоны открывает анкету: 7 вопросов с готовыми вариантами, а «Не знаю» честно ставит 0,5 и снижает достоверность зоны.</p>
@@ -532,7 +532,7 @@ const ADAPTERS={
    {n:"Навигация и указатели",a:"Комфорт и навигация",cost:5,sup:[],p:[.5,.8,.8,.6,.6,.8,.5,.9],links:[]},
    {n:"Раздатка / лид-магнит",a:"Пост-обработка",cost:6,sup:["lossleader","interview"],p:[.6,.6,.7,.7,.6,.7,.7,.8],links:[]}
   ],
-  phi:{"entry_zone|demo_zone":.6,"demo_zone|negot":.4,"cash|negot":-.4,"entry_zone|negot":-.3,"nav_zone|demo_zone":.2,"rest|negot":.5,"leadmag|negot":.3,"leadmag|cash":.2}},
+  phi:{"entry_zone|demo_zone":.6,"demo_zone|negot":.4,"cash|negot":-.4,"entry_zone|negot":-.3,"nav_zone|demo_zone":.2,"leadmag|negot":.3,"leadmag|cash":.2}},
  retail:{name:"Торговое помещение (ритейл)",aspects:["Привлечение","Вовлечение","Консультация","Сделка","Комфорт и навигация"],
   cells:[
    {n:"Витрина",a:"Привлечение",cost:15,sup:["guerrilla","emotional","scarcity"],p:[.6,.8,.6,.8,.7,.6,.8,.6],links:["demo_zone"]},
@@ -551,7 +551,7 @@ const ADAPTERS={
    {n:"Демонстрация услуг / портфолио",a:"Демонстрация услуг",cost:12,sup:["demo","emotional"],p:[.5,.7,.7,.8,.7,.7,.8,.6],links:[]},
    {n:"Навигация",a:"Навигация",cost:4,sup:[],p:[.5,.8,.8,.6,.5,.8,.5,.9],links:[]}
   ],
-  phi:{"recep|wait":.5,"wait|cabinet":.5,"demo_srv|cabinet":.4,"demo_srv|recep":.3,"nav_srv|cabinet":.2,"wait|cash":0}},
+  phi:{"recep|rest":.5,"rest|cabinet":.5,"demo_srv|cabinet":.4,"demo_srv|recep":.3,"nav_srv|cabinet":.2}},
  composition:{name:"Коммерческая композиция (витрина/зона)",aspects:["Акцент","Поддержка","Информация","Взаимодействие"],
   cells:[
    {n:"Центральный акцент (hero)",a:"Акцент",cost:15,sup:["emotional","guerrilla"],p:[.7,.8,.6,.9,.8,.7,.9,.5],links:["support"]},
@@ -582,9 +582,12 @@ const DEFAULT_STATE=()=>({
  ethics:{}
 });
 let S=DEFAULT_STATE();
-function save(){try{localStorage.setItem("marsibisplan_v1",JSON.stringify(S));$("saveStatus").textContent="сохранено "+new Date().toLocaleTimeString("ru-RU")}catch(e){$("saveStatus").textContent=""}}
-function load(){try{const j=localStorage.getItem("marsibisplan_v1")||localStorage.getItem("marsi_voronka_v1");if(j){const s=JSON.parse(j);if(s&&s.version===1)S=Object.assign(DEFAULT_STATE(),s)}}catch(e){}}
-function resetAll(){if(!confirm("Сбросить все данные и вернуться к настройкам по умолчанию? Активированная лицензия сохранится."))return;const keep={lic:S.lic,usedCodes:S.usedCodes};localStorage.removeItem("marsibisplan_v1");localStorage.removeItem("marsi_voronka_v1");S=DEFAULT_STATE();S.lic=keep.lic;S.usedCodes=keep.usedCodes;initData();renderAll();renderPricing();renderProjects();switchTab("tab-object")}
+/* −∞ (запрет Φjk) не выживает в JSON: JSON.stringify(-Infinity)→null — кодируем строкой "-Infinity" и восстанавливаем при чтении */
+const JSON_REPLACER=(k,v)=>v===-Infinity?"-Infinity":v;
+const JSON_REVIVER=(k,v)=>v==="-Infinity"?-Infinity:v;
+function save(){try{localStorage.setItem("marsibisplan_v1",JSON.stringify(S,JSON_REPLACER));$("saveStatus").textContent="сохранено "+new Date().toLocaleTimeString("ru-RU")}catch(e){$("saveStatus").textContent=""}}
+function load(){try{const j=localStorage.getItem("marsibisplan_v1")||localStorage.getItem("marsi_voronka_v1");if(j){const s=JSON.parse(j,JSON_REVIVER);if(s&&s.version===1)S=Object.assign(DEFAULT_STATE(),s)}}catch(e){}}
+function resetAll(){if(!confirm("Сбросить текущие данные и вернуться к настройкам по умолчанию? Активированная лицензия и сохранённые проекты останутся."))return;const keep={lic:S.lic,usedCodes:S.usedCodes,projects:S.projects};localStorage.removeItem("marsibisplan_v1");localStorage.removeItem("marsi_voronka_v1");S=DEFAULT_STATE();S.lic=keep.lic;S.usedCodes=keep.usedCodes;S.projects=keep.projects||[];LASTSOLVE=null;LASTSIM=null;LASTSENS=null;LASTPOLICY=null;LASTPOLICY_IDX=null;initData();renderAll();renderPricing();renderProjects();switchTab("tab-object")}
 
 /* Инициализация данных из справочников (один раз или после сброса) */
 function initData(){
@@ -703,7 +706,6 @@ function solveMDP(){
  // Q первого шага для таблицы
  const Q1=[];for(const tid of availTactics(0,stagesOn)){
   const eff=tacticEff(tid,per);const nx={};for(const p of S.activeParams)nx[p]=clamp((x0[p]??0)+(eff[p]??0),-1,1);
-  const kk=rkey(nx,stagesOn?Math.min(0+1,stageOf(nx)):0,1);
   let q=-S.tactics.costs[tid];const crit=criticalHit(nx);
   if(!crit){const nm=stagesOn?Math.min(1,stageOf(nx)):0;if(stagesOn&&nm>0)q+=S.beta;const p=pBuy(nx,w);
    if(S.dealMode==="each"&&(nm===2||!stagesOn))q+=S.G*p+S.gamma*(1-p)*rec(nx,nm,1).V;
@@ -724,10 +726,10 @@ function angleCos(xPrev,xNext,m,wD){const dir=wD[!S.stages?"BOFU":["TOFU","MOFU"
  if(n1<1e-12||n2<1e-12)return null;return Math.acos(clamp(dot/Math.sqrt(n1*n2),-1,1))*180/Math.PI}
 
 /* ============================== СИМУЛЯЦИЯ ============================== */
-function pickAction(strat,x,m,d,used,policy,w,idx){
+function pickAction(strat,x,m,d,used,policy,w,idx,rng){
  const av=availTactics(m,S.stages).filter(t=>(used[t]||0)<3);
  if(!av.length)return null;
- if(strat==="B1")return av[(Math.random()*av.length)|0];
+ if(strat==="B1")return av[(rng()*av.length)|0];
  if(strat==="B2"){const order=["demo","interview","scarcity","emotional","closed","lossleader","upsell"];for(const t of order){if(av.includes(t)&&(used[t]||0)<1)return t}return av[0]}
  if(strat==="B3"){let bt=null,bs=-1e9;for(const t of av){const eff=tacticEff(t);let s=0;for(const p in eff)s+=(w[p]||0)*eff[p];if(s>bs){bs=s;bt=t}}return bt}
  // π*: политика решателя — прямое попадание или ближайшее состояние (тот же этап/глубина)
@@ -743,7 +745,7 @@ function runEpisode(strat,cfg,rng,policy,w,idx){
  for(const p of S.activeParams)x[p]=clamp(x[p],-1,1);
  let m=0,profit=0,steps=0,used={},won=false,lost=false,resetStage=null;
  for(let d=0;d<S.Tmax;d++){
-  const a=pickAction(strat,x,m,d,used,policy,w,idx);if(!a)break;
+  const a=pickAction(strat,x,m,d,used,policy,w,idx,rng);if(!a)break;
   const eff=tacticEff(a,per);const u=used[a]||0;const fat=u===0?1:(u===1?.5:0);
   const nx={};for(const p of S.activeParams){let dv=(eff[p]??0)*fat;if(u>=2)dv=(dv)+(-.10);nx[p]=clamp(x[p]+dv+(cfg.sigS>0?gauss(rng)*per.sigma*cfg.sigS:0),-1,1)}
   profit-=S.tactics.costs[a]*cfg.cS;steps++;used[a]=u+1;
@@ -775,20 +777,56 @@ function glueScore(ids,W){let sw=0,sp=0,sr=0;for(const id of ids){sw+=W[id]||0;c
  return{score:(sw+sp)/(1+sr/Math.max(S.budget,1e-9))*(1-S.marsi.eps),sw,sp,sr}}
 function optimizeComposition(W){
  const cells=S.cells.map(c=>c.id);const results=[];
- const total=1<<cells.length;
- for(let mask=1;mask<total;mask++){
-  const ids=[];let ok=true,sr=0;
-  for(let i=0;i<cells.length;i++)if(mask&(1<<i)){ids.push(cells[i]);sr+=S.cells[i].cost}
-  if(sr>S.budget)continue;
-  for(let i=0;i<ids.length&&ok;i++)for(let j=i+1;j<ids.length;j++)if(S.phi[phiKey(ids[i],ids[j])]===-Infinity)ok=false;
-  if(!ok)continue;
-  const g=glueScore(ids,W);results.push({ids,score:g.score,sw:g.sw,sp:g.sp,sr});
+ if(cells.length<=20){
+  /* точный перебор допустим только при небольшом числе зон: 2^n растёт взрывно */
+  const total=1<<cells.length;
+  for(let mask=1;mask<total;mask++){
+   const ids=[];let ok=true,sr=0;
+   for(let i=0;i<cells.length;i++)if(mask&(1<<i)){ids.push(cells[i]);sr+=S.cells[i].cost}
+   if(sr>S.budget)continue;
+   for(let i=0;i<ids.length&&ok;i++)for(let j=i+1;j<ids.length;j++)if(S.phi[phiKey(ids[i],ids[j])]===-Infinity)ok=false;
+   if(!ok)continue;
+   const g=glueScore(ids,W);results.push({ids,score:g.score,sw:g.sw,sp:g.sp,sr});
+  }
+ }else{
+  /* >20 зон: жадная эвристика вместо перебора (2^21+ масок — зависание интерфейса) */
+  const cost=id=>{const c=S.cells.find(c=>c.id===id);return c?c.cost:0};
+  const bestPhi=id=>{let m=0;for(const o of cells)if(o!==id){const v=S.phi[phiKey(id,o)];if(v!=null&&isFinite(v)&&v>m)m=v}return m};
+  const orders=[
+   cells.slice().sort((a,b)=>(W[b]||0)-(W[a]||0)),
+   cells.slice().sort((a,b)=>((W[b]||0)+bestPhi(b))/Math.max(cost(b),.1)-((W[a]||0)+bestPhi(a))/Math.max(cost(a),.1)),
+   cells.slice().sort((a,b)=>(W[b]||0)/Math.max(cost(b),.1)-(W[a]||0)/Math.max(cost(a),.1))];
+  const seen=new Set();
+  for(const order of orders){
+   const ids=[];let sr=0;
+   for(const id of order){const c=cost(id);if(sr+c>S.budget)continue;if(ids.some(o=>S.phi[phiKey(o,id)]===-Infinity))continue;ids.push(id);sr+=c}
+   const key=ids.slice().sort().join("|");if(!ids.length||seen.has(key))continue;seen.add(key);
+   const g=glueScore(ids,W);results.push({ids,score:g.score,sw:g.sw,sp:g.sp,sr});
+  }
  }
  results.sort((a,b)=>b.score-a.score);return results.slice(0,5)}
 
 /* ============================== ЭКСПОРТ/ИМПОРТ ============================== */
-function exportJSON(){const b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="marsibisplan-config.json";a.click()}
-function importJSON(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const s=JSON.parse(r.result);if(s.version===1){const lic=S.lic,used=S.usedCodes;S=Object.assign(DEFAULT_STATE(),s);S.lic=lic;S.usedCodes=used;save();renderAll();renderPricing();renderProjects();alert("Конфигурация загружена (лицензия устройства сохранена)")}else alert("Неверный формат файла")}catch(e){alert("Не удалось прочитать файл")}};r.readAsText(f)}
+function exportJSON(){const b=new Blob([JSON.stringify(S,null,2,JSON_REPLACER)],{type:"application/json"});const a=document.createElement("a");const url=URL.createObjectURL(b);a.href=url;a.download="marsibisplan-config.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+function importJSON(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{
+  const s=JSON.parse(r.result,JSON_REVIVER);
+  const num01=v=>isFinite(+v)?clamp(+v,0,1):.5;
+  const ok=s&&s.version===1&&ADAPTERS[s.adapter]&&PERSONAS[s.persona]&&Array.isArray(s.cells)&&s.cells.length&&s.cells.every(c=>c&&c.id&&c.name);
+  if(!ok){alert("Неверный формат файла: это не конфигурация MarsiBisPlan (версия 1).");return}
+  s.cells=s.cells.map(c=>({id:String(c.id),name:String(c.name),aspect:c.aspect||ADAPTERS[s.adapter].aspects[0],cost:isFinite(+c.cost)?Math.max(0,+c.cost):5,sup:Array.isArray(c.sup)?c.sup:[],t:num01(c.t),m:num01(c.m),f:num01(c.f),e:num01(c.e),y:num01(c.y),g:num01(c.g),h:num01(c.h),r:num01(c.r),done:!!c.done}));
+  if(!Array.isArray(s.activeParams))s.activeParams=null;
+  else{s.activeParams=s.activeParams.filter(p=>PARAMS.some(pp=>pp.id===p));if(!s.activeParams.length)s.activeParams=null}
+  if(s.tactics&&(!s.tactics.effects||!s.tactics.costs||!s.tactics.stages||!s.tactics.on))s.tactics=null;
+  else if(s.tactics)for(const t of TACTICS){if(!s.tactics.effects[t.id])s.tactics.effects[t.id]=Object.assign({},t.eff);if(!isFinite(+s.tactics.costs[t.id]))s.tactics.costs[t.id]=t.cost;if(!Array.isArray(s.tactics.stages[t.id]))s.tactics.stages[t.id]=t.stages.slice();if(s.tactics.on[t.id]==null)s.tactics.on[t.id]=true}
+  if(!s.thresholds||!s.thresholds.MOFU||!s.thresholds.BOFU)s.thresholds=null;
+  const lic=S.lic,used=S.usedCodes;
+  S=Object.assign(DEFAULT_STATE(),s);S.lic=lic;S.usedCodes=used;
+  LASTSOLVE=null;LASTSIM=null;LASTSENS=null;LASTPOLICY=null;LASTPOLICY_IDX=null;
+  initData();save();renderAll();renderPricing();renderProjects();switchTab("tab-object");
+  alert("Конфигурация загружена (лицензия устройства сохранена)")
+ }catch(e){alert("Не удалось прочитать файл")}};
+ r.readAsText(f)}
 /* ============================== UI: ТАБЫ / ОБЩЕЕ ============================== */
 const TABS=[["tab-guide","С чего начать"],["tab-method","Как это работает"],["tab-object","1. Объект"],["tab-marsi","2. Зоны и приоритеты"],["tab-tactics","3. Приёмы"],["tab-solve","4. Стратегия"],["tab-glue","5. Композиция"],["tab-sim","6. Проверка"],["tab-protocol","7. План"],["tab-pricing","Тарифы"],["tab-legal","Документы"]];
 let LASTPOLICY=null,LASTPOLICY_IDX=null,LASTSOLVE=null,LASTSIM=null,LASTSENS=null;
@@ -862,7 +900,7 @@ function renderObject(){
  $("personaInfo").innerHTML=`<div class="kv"><span><b>${p.name}</b></span></div><p>${p.desc}</p>
   <div class="chart" id="radarBox"></div>
   <p class="mini">Важимость параметров для профиля: ${S.activeParams.map(id=>`${PNAME(id)} = ${fmt(S.weights[id]??0)}`).join(" · ")}</p>
-  <div class="pill-row noprint">${S.activeParams.map(id=>`<span title="вес параметра">${PNAME(id)}: <input type="number" step="0.05" min="0" max="1" value="${S.weights[id]??0}" style="width:60px" onchange="S.weights['${id}']=+this.value;save();renderObject()"></span>`).join("")}</div>`;
+  <div class="pill-row noprint">${S.activeParams.map(id=>`<span title="вес параметра">${PNAME(id)}: <input type="number" step="0.05" min="0" max="1" value="${S.weights[id]??0}" style="width:60px" onchange="S.weights['${id}']=clamp(+this.value||0,0,1);save();renderObject()"></span>`).join("")}</div>`;
  drawRadar("radarBox");
 }
 function toggleParam(id){const i=S.activeParams.indexOf(id);if(i>=0){if(S.activeParams.length<=2)return;S.activeParams.splice(i,1)}else{if(S.activeParams.length>=10){alert("Максимум 10 параметров");return}S.activeParams.push(id)}if(S.weights[id]==null){const p=PERSONAS[S.persona];S.weights[id]=p.w[id]??.1;S.x0[id]=p.x0[id]??0}save();renderObject()}
@@ -887,7 +925,7 @@ function renderMarsi(){
  for(const c of S.cells){
   html+=`<tr class="${M.root&&c.id===M.root.id?"hl":""}"><td><input type="text" value="${esc(c.name)}" onchange="renCell('${c.id}',this.value)" style="width:150px">${c.done?" <span class=\"badge b-green\">закрыта</span>":""}</td>
   <td><select onchange="setCell('${c.id}','aspect',this.value)" style="width:130px">${ADAPTERS[S.adapter].aspects.map(a=>`<option ${a===c.aspect?"selected":""}>${a}</option>`).join("")}</select></td>`;
-  for(const[k]of MPARAMS){const Q=M_QUESTIONS[k];html+=`<td class="num"><input type="number" min="0" max="1" step="0.05" value="${c[k]}" style="width:52px" title="${Q?esc(Q.q+" Шкала: 0 = "+Q.a[0]+"; 0,5 = "+Q.a[1]+"; 1 = "+Q.a[2]):""}" onchange="setCell('${c.id}','${k}',this.value)"></td>`}
+  for(const[k]of MPARAMS){const Q=M_QUESTIONS[k];html+=`<td class="num"><input type="number" min="0" max="1" step="0.05" value="${c[k]??.5}" style="width:52px" title="${Q?esc(Q.q+" Шкала: 0 = "+Q.a[0]+"; 0,5 = "+Q.a[1]+"; 1 = "+Q.a[2]):""}" onchange="setCell('${c.id}','${k}',this.value)"></td>`}
   html+=`<td class="num"><input type="number" min="0" max="1" step="0.05" value="${c.r}" style="width:52px" title="${esc(M_QUESTIONS.r.q+" Шкала: 0 = "+M_QUESTIONS.r.a[0]+"; 0,5 = "+M_QUESTIONS.r.a[1]+"; 1 = "+M_QUESTIONS.r.a[2])}" onchange="setCell('${c.id}','r',this.value)"></td>
   <td class="num"><b>${fmt(M.W[c.id],3)}</b></td><td class="num">${fmt(M.impact[c.id],3)}</td>
   <td><span class="pill-row" style="flex-direction:column;align-items:flex-start">${S.cells.filter(o=>o.id!==c.id).map(o=>`<span class="pill ${((S.cellLinks[c.id]||[]).includes(o.id)?"on":"")}" style="font-size:11px;padding:1px 8px" onclick="toggleLink('${c.id}','${o.id}')">${esc(o.name)}</span>`).join("")}</span></td>
@@ -921,9 +959,9 @@ function renderTactics(){
  for(const t of TACTICS){const on=S.tactics.on[t.id];
   html+=`<tr class="${on?"":"mut"}"><td><input type="checkbox" ${on?"checked":""} onchange="S.tactics.on['${t.id}']=this.checked;save();renderTactics()"></td>
   <td><b>${t.name}</b><div class="mini">${t.desc}</div></td><td>${t.grp}</td>
-  <td class="num"><input type="number" step="0.1" min="0" value="${S.tactics.costs[t.id]}" style="width:60px" onchange="S.tactics.costs['${t.id}']=+this.value;save()"></td>
+  <td class="num"><input type="number" step="0.1" min="0" value="${S.tactics.costs[t.id]}" style="width:60px" onchange="setTactCost('${t.id}',this.value)"></td>
   <td>${["TOFU","MOFU","BOFU"].map(st=>`<label class="mini" style="display:block"><input type="checkbox" ${S.tactics.stages[t.id].includes(st)?"checked":""} onchange="togSt('${t.id}','${st}',this.checked)" style="width:auto"> ${st}</label>`).join("")}</td>`;
-  for(const p of S.activeParams){const v=S.tactics.effects[t.id][p];html+=`<td class="num"><input type="number" step="0.05" min="-1" max="1" value="${v??0}" style="width:56px" onchange="S.tactics.effects['${t.id}']['${p}']=+this.value;save()"></td>`}
+  for(const p of S.activeParams){const v=S.tactics.effects[t.id][p];html+=`<td class="num"><input type="number" step="0.05" min="-1" max="1" value="${v??0}" style="width:56px" onchange="setTactEff('${t.id}','${p}',this.value)"></td>`}
   html+=`<td class="mini">${t.ch}</td></tr>`;
  }
  html+=`</table></div><p class="mini">Сила приёмов автоматически масштабируется чувствительностью выбранного профиля посетителя. «Возвратные» приёмы доступны на всех этапах.</p>
@@ -933,8 +971,10 @@ function renderTactics(){
   <div style="align-self:end"><button class="btn" onclick="addTh('${st}')">+ параметр</button></div><div style="align-self:end"><select id="thAdd_${st}">${S.activeParams.filter(p=>!(p in thh)).map(p=>`<option value="${p}">${PNAME(p)}</option>`).join("")}</select></div></div>`;
  $("thresholdsBox").innerHTML=`<p class="mini">Переход TOFU→MOFU при порогах MOFU; MOFU→BOFU при порогах BOFU. Потеря порогов → возврат на предыдущий этап (возвратные тактики).</p>
  <h4>Пороги MOFU</h4>${th("MOFU",S.thresholds.MOFU)}<h4>Пороги BOFU</h4>${th("BOFU",S.thresholds.BOFU)}`;
- window.th_chg_hooks={};for(const st of["MOFU","BOFU"])for(const[p,v]of Object.entries(S.thresholds[st])){window["th_"+st+"_"+p+"_ch"]=val=>{S.thresholds[st][p]=+val;save();renderTactics()}}
+ for(const st of["MOFU","BOFU"])for(const[p,v]of Object.entries(S.thresholds[st])){window["th_"+st+"_"+p+"_ch"]=val=>{S.thresholds[st][p]=+val;save();renderTactics()}}
 }
+function setTactCost(tid,v){S.tactics.costs[tid]=Math.max(0,+v||0);save()}
+function setTactEff(tid,p,v){S.tactics.effects[tid][p]=clamp(+v||0,-1,1);save()}
 function togSt(tid,st,on){const a=S.tactics.stages[tid];const i=a.indexOf(st);if(on&&i<0)a.push(st);if(!on&&i>=0)a.splice(i,1);save();renderTactics()}
 function addTh(st){const p=$("thAdd_"+st).value;if(!p)return;S.thresholds[st][p]=.3;save();renderTactics()}
 function resetTactics(){const fx={},cs={},st={},on={};for(const t of TACTICS){fx[t.id]=Object.assign({},t.eff);cs[t.id]=t.cost;st[t.id]=t.stages.slice();on[t.id]=true}S.tactics={effects:fx,costs:cs,stages:st,on};save();renderTactics()}
@@ -952,7 +992,7 @@ function renderSolve(){
  $("autoChart").innerHTML=drawAuto();$("autoInfo").innerHTML=autoInfoText();
 }
 function comp(x){let s=0;const w=normWeights();for(const p in x)s+=w[p]*(x[p]??0);return s}
-function runSolve(){LASTSOLVE=solveMDP();LASTPOLICY=LASTSOLVE.policy;LASTPOLICY_IDX=LASTSOLVE.idx;S.solveLast={V0:LASTSOLVE.V0,Q1:LASTSOLVE.Q1,path:LASTSOLVE.path.map(s=>({a:s.a,m:s.m,angle:s.angle,crit:s.crit||null}))};save();renderSolve()}
+function runSolve(){LASTSOLVE=solveMDP();LASTPOLICY=LASTSOLVE.policy;LASTPOLICY_IDX=LASTSOLVE.idx;S.solveLast={V0:LASTSOLVE.V0,Q1:LASTSOLVE.Q1,x0:LASTSOLVE.x0,path:LASTSOLVE.path.map(s=>({d:s.d,a:s.a,m:s.m,nm:s.nm,x:s.x,crit:s.crit||null,angle:s.angle,pb:s.pb,alt:s.alt}))};save();renderSolve()}
 function autoInfoText(){return `<p class="mini">Пороги переходов берутся из раздела «Тактики». Самопетля — повтор воздействия с учётом новых данных; возвратные тактики — при потере порогов; −1 по критическому параметру — сброс интереса (s⁻).</p>`}
 
 /* ============================== ГРАФИКИ (SVG) ============================== */
@@ -1022,7 +1062,8 @@ function drawMarsiGraph(box,M){
 /* ============================== 5. КЛЕЙ ============================== */
 function renderGlue(){
  const M=marsiCompute();const cells=S.cells;
- const opts=v=>["-Infinity","-0.5","-0.3","-0.1","0","0.1","0.3","0.5","0.8"].map(o=>{const num=o==="-Infinity"?-Infinity:+o;return `<option value="${o}" ${v===num?"selected":""}>${o==="-Infinity"?"−∞ запрет":(num>0?"+":"")+o}</option>`}).join("");
+ const opts=v=>{const vals=[-Infinity,-.5,-.3,-.1,0,.1,.3,.5,.8];if(isFinite(v)&&!vals.some(o=>Math.abs(o-v)<1e-9))vals.push(+v);vals.sort((a,b)=>a-b);
+  return vals.map(o=>{const ov=o===-Infinity?"-Infinity":String(+o.toFixed(2));return `<option value="${ov}" ${v===o?"selected":""}>${o===-Infinity?"−∞ запрет":(o>0?"+":"")+ +o.toFixed(2)}</option>`}).join("")};
  let html=`<p class="mini">Совместимость пар зон: −∞ — запрет (никогда не вместе), минус — конфликт, плюс — синергия.</p><div class="scroll"><table><tr><th></th>${cells.map(c=>`<th class="sv-tick">${esc(c.name.slice(0,12))}</th>`).join("")}</tr>`;
  for(const a of cells){html+=`<tr><th>${esc(a.name.slice(0,18))}</th>`;for(const b of cells){const k=phiKey(a.id,b.id);const v=S.phi[k]??0;html+=`<td style="background:${v===-Infinity?"#fbeaea":v>0?"#e4f5ec":v<0?"#fdf3e0":"#fff"}">${a.id===b.id?"—":`<select onchange="setPhi('${k}',this.value)" style="width:70px;font-size:11px">${opts(v)}</select>`}</td>`}html+="</tr>"}
  html+=`</table></div>`;$("phiBox").innerHTML=html;
@@ -1042,24 +1083,25 @@ function setPhi(k,v){S.phi[k]=v==="-Infinity"?-Infinity:+v;save();renderGlue()}
 /* ============================== 6. СИМУЛЯЦИЯ ============================== */
 function renderSim(){
  $("simCtrl").innerHTML=`<div class="grid g3 noprint">
-  <div><label class="f">Виртуальных посетителей N ${planRights().simN<10000?"(лимит Free: 500)":"(без ограничений)"}</label>${numIn("sm_n",Math.min(S.sim.n,planRights().simN),1000,100,planRights().simN)}</div>
+  <div><label class="f">Виртуальных посетителей N ${planRights().label==="Free"?"(лимит Free: "+planRights().simN+")":"(до "+planRights().simN.toLocaleString("ru-RU")+")"}</label>${numIn("sm_n",Math.min(S.sim.n,planRights().simN),1000,100,planRights().simN)}</div>
   <div><label class="f">Зерно (воспроизводимость)</label>${numIn("sm_seed",S.sim.seed,1,1,1e9)}</div>
   <div><label class="f">Шум Σ ×</label>${numIn("sm_sig",S.sim.sigS,.25,0,4)}</div>
   <div><label class="f">Стоимости c(a) ×</label>${numIn("sm_c",S.sim.cS,.1,.1,5)}</div>
   <div style="align-self:end"><button class="btn primary" onclick="runSimAll()">▶ Запустить</button></div>
  </div>`;
- window.sm_n_ch=v=>{S.sim.n=Math.max(100,+v||10000);save()};window.sm_seed_ch=v=>{S.sim.seed=+v||1;save()};window.sm_sig_ch=v=>{S.sim.sigS=+v||1;save()};window.sm_c_ch=v=>{S.sim.cS=+v||1;save()};
+ window.sm_n_ch=v=>{S.sim.n=clamp(+v||10000,100,planRights().simN);save()};window.sm_seed_ch=v=>{S.sim.seed=+v||1;save()};window.sm_sig_ch=v=>{S.sim.sigS=+v||1;save()};window.sm_c_ch=v=>{S.sim.cS=+v||1;save()};
  if(LASTSIM)drawSimResults();else $("simCharts").innerHTML="<p class='mini'>Нажмите «Запустить».</p>";
  if(LASTSENS)drawSens();else $("sensOut").innerHTML="<p class='mini'>Чувствительность считается вместе с основным запуском.</p>";
 }
 /* ---- Web Worker: симуляция без блокировки интерфейса; собирается из тех же функций ядра ---- */
-let SIMWORKER=null,WORKER_OK=true;
+let SIMWORKER=null,SIMWORKER_URL=null,WORKER_OK=true;
 const WORKER_GLUE=`
 var S,PERSONAS,TACTICS,policy,idx;
 onmessage=function(ev){var d=ev.data;S=d.S;PERSONAS=d.PERSONAS;TACTICS=d.TACTICS;policy=d.policy;idx=d.idx;
 try{
  var total=d.strats.length+3,done=0,out={};
- for(var i=0;i<d.strats.length;i++){out[d.strats[i]]=runSimCore([d.strats[i]],d.n,d.seed,d.sigS,d.cS,policy,idx);done++;postMessage({type:"progress",frac:done/total})}
+ /* runSimCore([стратегия]) возвращает {стратегия:результат} — распаковываем, чтобы не задвоить уровень */
+ for(var i=0;i<d.strats.length;i++){out[d.strats[i]]=runSimCore([d.strats[i]],d.n,d.seed,d.sigS,d.cS,policy,idx)[d.strats[i]];done++;postMessage({type:"progress",frac:done/total})}
  var sens={pts:[],c1:[],c13:[]};
  var n2=Math.min(1500,Math.max(500,Math.round(d.n/6)));
  var sgs=[.5,1,2];
@@ -1071,15 +1113,19 @@ try{
  postMessage({type:"done",main:out,sens:sens});
 }catch(e){postMessage({type:"error",msg:String(e&&e.message||e)})}};
 `;
+function killSimWorker(){if(SIMWORKER){try{SIMWORKER.terminate()}catch(e){}SIMWORKER=null}if(SIMWORKER_URL){URL.revokeObjectURL(SIMWORKER_URL);SIMWORKER_URL=null}}
 function buildSimWorker(){
- const src=[clamp,sigmoid,gauss,mulberry32,hashStr,mean,bootstrapCI,normWeights,availTactics,tacticEff,pBuy,stageOf,criticalHit,pickAction,runEpisode,runSimCore].map(f=>f.toString()).join("\n\n")+"\n"+WORKER_GLUE;
- const url=URL.createObjectURL(new Blob([src],{type:"text/javascript"}));
- return new Worker(url);
+ // ВАЖНО: каждый сериализуемый модуль должен стать привязкой `const имя = функция`;
+ // стрелочные константы (clamp, sigmoid, mean) без имени в воркере дают ReferenceError.
+ const src=[clamp,sigmoid,gauss,mulberry32,hashStr,mean,bootstrapCI,normWeights,availTactics,tacticEff,pBuy,stageOf,criticalHit,pickAction,runEpisode,runSimCore].map(f=>`const ${f.name}=${f.toString()};`).join("\n")+"\n"+WORKER_GLUE;
+ SIMWORKER_URL=URL.createObjectURL(new Blob([src],{type:"text/javascript"}));
+ return new Worker(SIMWORKER_URL);
 }
 function runSimAll(onDone){
  if(!LASTPOLICY)runSolve();
  S.sim.n=Math.min(S.sim.n,planRights().simN);
- if(SIMWORKER){SIMWORKER.terminate();SIMWORKER=null}
+ const nInput=$("sm_n");if(nInput)nInput.value=S.sim.n;
+ killSimWorker();
  if(WORKER_OK&&typeof Worker!=="undefined"){
   try{
    SIMWORKER=buildSimWorker();
@@ -1088,11 +1134,11 @@ function runSimAll(onDone){
    const Ssnap=Object.assign({},S,{solveLast:null,sim:Object.assign({},S.sim,{last:null})});
    SIMWORKER.onmessage=ev=>{const m=ev.data;
     if(m.type==="progress"){$("simOut").innerHTML="<p class='mini'>Прогон симуляции: <b>"+Math.round(m.frac*100)+"%</b> — фоновый поток, интерфейс не блокируется</p>"}
-    else if(m.type==="done"){SIMWORKER.terminate();SIMWORKER=null;
-     LASTSIM=m.main;S.sim.last=JSON.parse(JSON.stringify(LASTSIM));LASTSENS=m.sens;save();
+    else if(m.type==="done"){killSimWorker();
+     LASTSIM=m.main;S.sim.last=JSON.parse(JSON.stringify(LASTSIM));LASTSENS=m.sens;S.sim.sens=m.sens;save();
      drawSimResults();drawSens();renderProtocol();if(onDone)onDone()}
-    else if(m.type==="error"){SIMWORKER.terminate();SIMWORKER=null;WORKER_OK=false;runSimAllSync(onDone)}};
-   SIMWORKER.onerror=()=>{try{SIMWORKER.terminate()}catch(e){}SIMWORKER=null;WORKER_OK=false;$("simOut").innerHTML="<p class='mini'>Фоновый поток недоступен в этом окружении (обычно file://) — считаю синхронно; на https-хостинге заработает автоматически.</p>";runSimAllSync(onDone)};
+    else if(m.type==="error"){killSimWorker();WORKER_OK=false;runSimAllSync(onDone)}};
+   SIMWORKER.onerror=()=>{killSimWorker();WORKER_OK=false;$("simOut").innerHTML="<p class='mini'>Фоновый поток недоступен в этом окружении (обычно file://) — считаю синхронно; на https-хостинге заработает автоматически.</p>";runSimAllSync(onDone)};
    SIMWORKER.postMessage({S:Ssnap,PERSONAS,TACTICS,policy:policyObj,idx:idxObj,strats:["pi","B1","B2","B3"],n:S.sim.n,seed:S.sim.seed,sigS:S.sim.sigS,cS:S.sim.cS});
    $("simOut").innerHTML="<p class='mini'>Прогон симуляции…</p>";
    return;
@@ -1105,7 +1151,7 @@ function runSimAllSync(onDone){
  S.sim.last=JSON.parse(JSON.stringify(LASTSIM));save();
  const sens={pts:[],c1:[],c13:[]};const n2=Math.min(1500,Math.max(500,Math.round(S.sim.n/6)));
  for(const sg of[.5,1,2]){const a1=runSim(["pi","B2"],n2,S.sim.seed+91,sg,1);const a2=runSim(["pi","B2"],n2,S.sim.seed+17,sg,1.3);sens.pts.push(sg);sens.c1.push(a1.pi.profit.m-a1.B2.profit.m);sens.c13.push(a2.pi.profit.m-a2.B2.profit.m)}
- LASTSENS=sens;save();drawSimResults();drawSens();renderProtocol();if(onDone)onDone();
+ LASTSENS=sens;S.sim.sens=sens;save();drawSimResults();drawSens();renderProtocol();if(onDone)onDone();
 }
 function drawSimResults(){
  const R=LASTSIM;const names={pi:"π* — оптимальная",B1:"B1 — случайный выбор",B2:"B2 — типовой порядок",B3:"B3 — жадный выбор"};
@@ -1151,7 +1197,7 @@ function renderProtocol(){
  const M=marsiCompute();
  const wmOn=planRights().wm;
  document.body.classList.toggle("free-print",wmOn);const p=PERSONAS[S.persona]||{};const sol=LASTSOLVE||null;const sim=LASTSIM||null;const glue=S.glueTop&&S.glueTop[0]?S.glueTop[0]:null;
- const zoneFor=tid=>S.cells.filter(c=>(c.sup||[]).includes(tid)).map(c=>c.name).join(", ")||"—";
+ const zoneFor=tid=>S.cells.filter(c=>(c.sup||[]).includes(tid)).map(c=>esc(c.name)).join(", ")||"—";
  let html=`<div class="card"><h3>Паспорт объекта</h3><div class="kv">
   <span>Объект: <b>${ADAPTERS[S.adapter].name}</b></span><span>ЦА: <b>${p.name||"—"}</b></span><span>Цель: <b>${esc(S.goal)}</b>${S.goalPreset?` <span class="badge b-blue">${S.goalPreset.name}</span>`:""}</span>
   <span>Бюджет: <b>${fmt(S.budget,0)} у.е.</b></span><span>Маржа G: <b>${fmt(S.G)}</b></span><span>Горизонт: <b>${S.Tmax} тактик</b></span><span>γ: <b>${fmt(S.gamma)}</b></span>${wmOn?`<span><span class="badge b-amber">Free: план с водяным знаком, симуляция до 500 посетителей — вкладка «Тарифы»</span></span>`:""}</div></div><div class="wm">MarsiBisPlan · FREE</div><div class="wm2">Документ сформирован в бесплатной версии MarsiBisPlan</div>`;
@@ -1169,7 +1215,7 @@ function renderProtocol(){
 
 /* ============================== АВТОТЕСТ (контрольный пример) ============================== */
 function autotest(){
- const bak=JSON.stringify(S);const checks=[];
+ const bak=JSON.stringify(S,JSON_REPLACER);const checks=[];
  try{
   S.activeParams=["interest","trust"];S.weights={interest:.3,trust:.7};S.x0={interest:0,trust:0};S.persona="__example";
   S.tactics={effects:{demo:{interest:.25,trust:.10},scarcity:{interest:.30,trust:-.15},interview:{interest:.05,trust:.30}},costs:{demo:2,scarcity:.5,interview:1.5},stages:{demo:["TOFU"],scarcity:["TOFU"],interview:["TOFU"]},on:{demo:true,scarcity:true,interview:true}};
@@ -1181,11 +1227,12 @@ function autotest(){
   S.x0={interest:.6,trust:1};S.Tmax=1;const fin=solveMDP();const qs={};fin.Q1.forEach(q=>qs[q.a]=q.q);
   checks.push(["логика «финишера»: срочность побеждает при высоком доверии",qs.scarcity>qs.interview]);
  }catch(e){checks.push(["исполнение контрольного примера",false])}
- S=JSON.parse(bak);
+ S=JSON.parse(bak,JSON_REVIVER);
  const inv=[];
  const n0=marsiNorm(0),n1=marsiNorm(1);inv.push(["шкала нормализации 0–1",Math.abs(n0)<1e-12&&Math.abs(n1-1)<1e-12]);
  S.marsi.eps=.3;const M1=marsiCompute();const g1=glueScore(S.cells.map(c=>c.id),M1.W).score;S.marsi.eps=.05;const M2=marsiCompute();const g2=glueScore(S.cells.map(c=>c.id),M2.W).score;inv.push(["поправка на неопределённость снижает оценку",g2>g1]);
  if(S.cells.length>=2){const a=S.cells[0].id,b=S.cells[1].id;const kk=phiKey(a,b);const old=S.phi[kk];S.phi[kk]=-Infinity;const top=optimizeComposition(marsiCompute().W);const banned=top.every(tx=>!(tx.ids.includes(a)&&tx.ids.includes(b)));inv.push(["запрет совместного назначения работает",banned]);S.phi[kk]=old}
+ S=JSON.parse(bak,JSON_REVIVER); /* вернуть пользовательские значения (ε, Φjk) после инвариантов */
  const all=[...checks,...inv];
  const good=all.filter(c=>c[1]).length;
  $("autotestOut").innerHTML=`<div style="margin-top:10px">${all.map(c=>`<p class="mini" style="margin:4px 0">${c[1]?"<span class='badge b-green'>✓</span>":"<span class='badge b-red'>✗</span>"} ${c[0]}</p>`).join("")}</div><div class="callout ${good===all.length?"ok":"err"}">${good===all.length?`Самопроверка пройдена: ${good} из ${all.length} проверок — математическое ядро работает корректно.`:`Пройдено ${good} из ${all.length} — есть расхождения, ядро требует внимания.`}</div>`;
@@ -1242,16 +1289,16 @@ function renderPricing(){
  $("myPlanBox").innerHTML=`<div class="callout ${r.label==="Free"?"warn":"ok"}"><b>Ваш план:</b> ${planLabel()} · проектов: ${(S.projects||[]).length}/${r.projects} · посетителей в симуляции: до ${r.simN}${r.label==="Free"?" · профили аудитории: 2 из 7 · протокол с водяным знаком":""}</div>`;
  const cards=[
   {k:null,name:"Free",price:"0 ₽",items:["1 проект","2 профиля аудитории","500 виртуальных посетителей","протокол с водяным знаком","экспорт конфигурации JSON"]},
-  {k:"once",name:"Готовый план",price:"990 ₽ · 30 дней",items:["10 проектов","все 7 профилей аудитории","10 000 посетителей","без водяного знака","для разовой задачи"]},
-  {k:"pro_m",name:"Pro",price:"690 ₽/мес",items:["10 проектов","все профили","10 000+ посетителей","печать без водяного знака","приоритетная поддержка"],k2:"pro_y",price2:"Год: 5 900 ₽ (2 мес. в подарок)",rec:true},
-  {k:"biz_m",name:"Business",price:"4 900 ₽/мес",items:["50 проектов","все профили","без ограничений симуляции","white-label протоколы","для агентств и команд"],k2:"biz_y",price2:"Год: 39 900 ₽ (2 мес. в подарок)"}];
+  {k:"once",name:"Готовый план",price:"990 ₽ · 30 дней",items:["10 проектов","все 7 профилей аудитории","до 100 000 посетителей","без водяного знака","для разовой задачи"]},
+  {k:"pro_m",name:"Pro",price:"690 ₽/мес",items:["10 проектов","все профили","до 100 000 посетителей","печать без водяного знака","приоритетная поддержка"],k2:"pro_y",price2:"Год: 5 900 ₽ (2 мес. в подарок)",rec:true},
+  {k:"biz_m",name:"Business",price:"4 900 ₽/мес",items:["50 проектов","все профили","до 100 000 посетителей","white-label протоколы","для агентств и команд"],k2:"biz_y",price2:"Год: 39 900 ₽ (2 мес. в подарок)"}];
  $("pricingCards").innerHTML=cards.map(c=>`<div class="card${c.rec?" rec":""}">${c.rec?`<span class="rec-badge">рекомендуем</span>`:""}<h3>${c.name}</h3><p style="font-size:18px;font-weight:700;color:var(--blue)">${c.price}</p><ul style="padding-left:18px;margin:10px 0">${c.items.map(i=>`<li class="mini">${i}</li>`).join("")}</ul>${c.k?`<button class="btn primary" onclick="pay('${c.k}')">Оплатить</button>${c.k2?` <button class="btn" onclick="pay('${c.k2}')">Годовая</button>`:""}`:"<span class='badge b-green'>активен по умолчанию</span>"}</div>`).join("");
 }
 /* ---- Проекты (сохранённые конфигурации) ---- */
 function saveProject(){
  const r=planRights();S.projects=S.projects||[];
  if(S.projects.length>=r.projects){alert("Лимит тарифа "+r.label+": "+r.projects+" проект(ов). Оформите Pro/Business во вкладке «Тарифы».");return}
- const snap=JSON.parse(JSON.stringify(S));delete snap.projects;delete snap.lic;delete snap.usedCodes;delete snap.solveLast;
+ const snap=JSON.parse(JSON.stringify(S,JSON_REPLACER),JSON_REVIVER);delete snap.projects;delete snap.lic;delete snap.usedCodes;delete snap.solveLast;
  S.projects.push({id:Date.now().toString(36),name:(S.goal||"Проект")+" · "+ADAPTERS[S.adapter].name,savedAt:new Date().toLocaleString("ru-RU"),config:snap});
  save();renderProjects();
 }
@@ -1269,7 +1316,7 @@ function renderProjects(){
  const r=planRights();
  $("projBox").innerHTML=`<div class="kv"><span>План: <b>${planLabel()}</b></span><span>Проектов: ${(S.projects||[]).length}/${r.projects}</span></div>
  <button class="btn primary" title="Сохранит снимок всех вкладок (объект, зоны, приёмы, стратегия, композиция) под именем и датой" onclick="saveProject()">Сохранить текущий как проект</button>
- <div style="margin-top:10px">${(S.projects||[]).map(p=>`<p class="mini" style="margin:6px 0"><b>${p.savedAt}</b> — ${p.name} <button class="btn" style="padding:2px 8px;font-size:12px" onclick="loadProject('${p.id}')">Открыть</button> <button class="btn" style="padding:2px 8px;font-size:12px" onclick="delProject('${p.id}')">✕</button></p>`).join("")||"<p class='mini'>Сохранённых проектов нет.</p>"}</div>`;
+ <div style="margin-top:10px">${(S.projects||[]).map(p=>`<p class="mini" style="margin:6px 0"><b>${p.savedAt}</b> — ${esc(p.name)} <button class="btn" style="padding:2px 8px;font-size:12px" onclick="loadProject('${p.id}')">Открыть</button> <button class="btn" style="padding:2px 8px;font-size:12px" onclick="delProject('${p.id}')">✕</button></p>`).join("")||"<p class='mini'>Сохранённых проектов нет.</p>"}</div>`;
 }
 
 /* ============================== СЛОВАРЬ И ИНТЕРАКТИВНЫЕ ПОЯСНЕНИЯ ============================== */
@@ -1424,7 +1471,12 @@ let glTimer=null;
 const glObs=new MutationObserver(()=>{clearTimeout(glTimer);glTimer=setTimeout(()=>decorateTerms(document.querySelector("main")),150)});
 glObs.observe(document.querySelector("main"),{childList:true,subtree:true});
 
-load();initData();renderTabs();renderAll();renderPricing();renderProjects();switchTab("tab-guide");renderGlossary();decorateTerms(document.querySelector("main"));
+load();initData();
+/* восстановить сохранённые результаты (стратегия, симуляция, чувствительность) после перезагрузки */
+if(S.solveLast&&Array.isArray(S.solveLast.path)&&S.solveLast.path.length)LASTSOLVE=S.solveLast;
+if(S.sim&&S.sim.last&&S.sim.last.pi&&S.sim.last.pi.conv)LASTSIM=S.sim.last;
+if(S.sim&&S.sim.sens&&Array.isArray(S.sim.sens.pts)&&S.sim.sens.pts.length)LASTSENS=S.sim.sens;
+renderTabs();renderAll();renderPricing();renderProjects();switchTab("tab-guide");renderGlossary();decorateTerms(document.querySelector("main"));
 </script>
 </body>
 </html>
