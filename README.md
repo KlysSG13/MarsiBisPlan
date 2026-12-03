@@ -39,6 +39,8 @@ git clone https://github.com/KlysSG13/MarsiBisPlan.git
 open MarsiBisPlan/index.html   # macOS; or just open index.html in a browser
 ```
 
+Regression tests (no dependencies, Node.js ≥ 18): `node tests/audit_core.js` — must end with **39 passed, 0 failed** (engine reference values, Web Worker, seeded reproducibility, Φjk adapters, −∞ persistence).
+
 The live demo is already enabled: GitHub Pages is deployed from the `main` branch (free hosting, no server needed).
 
 ## Technologies
